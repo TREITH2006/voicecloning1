@@ -152,7 +152,6 @@
             <button class="chip-btn" id="btn-listen-ref">▶&nbsp; sample</button>
             <button class="chip-btn" id="btn-read-text">✎&nbsp; read my text</button>
             <button class="chip-btn" id="btn-call">◉&nbsp; AI Voice Chat</button>
-            <button class="chip-btn" id="btn-meeting">▤&nbsp; Meeting</button>
             <button class="chip-btn" id="btn-new-voice">↺&nbsp; new voice</button>
           </div>
         </div>
@@ -204,49 +203,6 @@
       </div>
     </section>
   </main>
-
-  <!-- Meeting mode: notes read aloud in the cloned voice -->
-  <div class="meeting-overlay" id="meeting-overlay" hidden>
-    <div class="meeting-card">
-      <div class="meeting-head">
-        <div>
-          <div class="meeting-eyebrow">Meeting mode</div>
-          <div class="meeting-sub" id="meeting-sub">Your notes, spoken in your voice</div>
-        </div>
-        <button class="chip-btn" id="meeting-close" type="button" aria-label="Close">✕</button>
-      </div>
-
-      <div class="meeting-setup" id="meeting-setup">
-        <label class="meeting-label" for="meeting-text">Notes or script</label>
-        <textarea id="meeting-text" rows="8" placeholder="Paste your talking points, introduction, or full script…"></textarea>
-        <div class="meeting-actions">
-          <span class="meeting-tip">One sentence at a time — you control playback.</span>
-          <button class="btn primary" id="meeting-generate" type="button">Prepare voice</button>
-        </div>
-      </div>
-
-      <div class="meeting-loading" id="meeting-loading" hidden>
-        <div class="meeting-spinner" aria-hidden="true"></div>
-        <div id="meeting-loading-text">Preparing your voice…</div>
-      </div>
-
-      <div class="meeting-present" id="meeting-present" hidden>
-        <div class="meeting-count" id="meeting-count">1 / 1</div>
-        <p class="meeting-sentence" id="meeting-sentence"></p>
-        <div class="meeting-progress"><i id="meeting-progress-fill"></i></div>
-        <div class="meeting-controls">
-          <button class="round-btn" id="meeting-prev" type="button" aria-label="Previous sentence">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>
-          </button>
-          <button class="btn primary" id="meeting-play" type="button">Play</button>
-          <button class="round-btn" id="meeting-next" type="button" aria-label="Next sentence">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>
-          </button>
-        </div>
-        <button class="btn quiet" id="meeting-edit" type="button">Edit script</button>
-      </div>
-    </div>
-  </div>
 
   <!-- Custom text dialog -->
   <dialog id="text-dialog" class="dialog">

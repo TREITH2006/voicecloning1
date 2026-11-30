@@ -79,23 +79,6 @@
   const callTranscript = $("call-transcript");
   const callTimer = $("call-timer");
   const btnCallEnd = $("btn-call-end");
-  const btnMeeting = $("btn-meeting");
-  const meetingOverlay = $("meeting-overlay");
-  const meetingSetup = $("meeting-setup");
-  const meetingText = $("meeting-text");
-  const meetingGenerate = $("meeting-generate");
-  const meetingLoading = $("meeting-loading");
-  const meetingLoadingText = $("meeting-loading-text");
-  const meetingPresent = $("meeting-present");
-  const meetingCount = $("meeting-count");
-  const meetingSentence = $("meeting-sentence");
-  const meetingProgressFill = $("meeting-progress-fill");
-  const meetingPrev = $("meeting-prev");
-  const meetingNext = $("meeting-next");
-  const meetingPlay = $("meeting-play");
-  const meetingEdit = $("meeting-edit");
-  const meetingClose = $("meeting-close");
-  const meetingSub = $("meeting-sub");
   const engineBar = $("engine-bar");
   const engineSeg = $("engine-seg");
   const langSelect = $("lang-select");
@@ -1519,170 +1502,6 @@
 
   const callSession = new CallSession();
 
-  // ---------------------------------------------------------- meeting mode
-  // Paste notes → speak them in the cloned voice → presenter view with
-  // per-sentence control. Reuses the existing generate/audio pipeline.
-  const meeting = {
-    audio: new Audio(),
-    queue: [],
-    index: 0,
-    busy: false,
-    open: false,
-  };
-
-  meeting.audio.addEventListener("play", updateMeetingPlay);
-  meeting.audio.addEventListener("pause", updateMeetingPlay);
-  meeting.audio.addEventListener("ended", () => {
-    if (meeting.index < meeting.queue.length - 1) renderMeeting(meeting.index + 1, true);
-    else updateMeetingPlay();
-  });
-
-  function updateMeetingPlay() {
-    const playing = !meeting.audio.paused && !meeting.audio.ended;
-    meetingPlay.textContent = playing ? "Pause" : "Play";
-  }
-
-  function showMeetingSetup() {
-    meetingSetup.hidden = false;
-    meetingPresent.hidden = true;
-    meetingLoading.hidden = true;
-    meetingSub.textContent = "Your notes, spoken in your voice";
-  }
-
-  function showMeetingPresenter() {
-    meetingSetup.hidden = true;
-    meetingLoading.hidden = true;
-    meetingPresent.hidden = false;
-    meetingSub.textContent = "Ready — press play";
-  }
-
-  function renderMeeting(index, autoplay) {
-    const item = meeting.queue[index];
-    if (!item) return;
-    meeting.index = index;
-    meetingSentence.textContent = item.text;
-    meetingCount.textContent = `${index + 1} / ${meeting.queue.length}`;
-    meetingProgressFill.style.width = `${((index + 1) / meeting.queue.length) * 100}%`;
-    meeting.audio.src = item.url;
-    updateMeetingPlay();
-    if (autoplay) meeting.audio.play().catch(() => updateMeetingPlay());
-  }
-
-  function openMeeting() {
-    if (!state.voiceId) {
-      toast("Record your voice first.");
-      return;
-    }
-    player.stop();
-    meeting.open = true;
-    meetingOverlay.hidden = false;
-    if (meeting.queue.length) {
-      showMeetingPresenter();
-      renderMeeting(meeting.index, false);
-    } else {
-      showMeetingSetup();
-      meetingText.focus();
-    }
-  }
-
-  function closeMeeting() {
-    if (!meeting.open) return;
-    meeting.open = false;
-    meeting.audio.pause();
-    meetingOverlay.hidden = true;
-  }
-
-  async function generateMeeting() {
-    if (meeting.busy) return;
-    if (!state.voiceId) {
-      toast("Record your voice first.");
-      return;
-    }
-    const text = meetingText.value.trim();
-    if (!text) {
-      toast("Paste your notes first.");
-      return;
-    }
-
-    meeting.busy = true;
-    meeting.queue = [];
-    meeting.index = 0;
-    meetingGenerate.disabled = true;
-    meetingLoadingText.textContent = "Preparing your voice…";
-    meetingSetup.hidden = true;
-    meetingPresent.hidden = true;
-    meetingLoading.hidden = false;
-
-    const controller = new AbortController();
-    state.streamController = controller;
-    let failure = null;
-
-    try {
-      const response = await fetch("/api/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          voice_id: state.voiceId,
-          text,
-          engine: state.engine,
-          language: state.language,
-        }),
-        signal: controller.signal,
-      });
-      if (!response.ok || !response.body) {
-        let detail = "Could not prepare the voice.";
-        try {
-          detail = (await response.json()).detail || detail;
-        } catch { /* ignore */ }
-        throw new Error(detail);
-      }
-
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
-      for (;;) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        let newline;
-        while ((newline = buffer.indexOf("\n")) >= 0) {
-          const line = buffer.slice(0, newline).trim();
-          buffer = buffer.slice(newline + 1);
-          if (!line) continue;
-          let event;
-          try {
-            event = JSON.parse(line);
-          } catch {
-            continue;
-          }
-          if (event.type === "audio") {
-            meeting.queue.push({ url: event.url, text: event.text });
-            meetingLoadingText.textContent = `Preparing your voice… ${meeting.queue.length} sentence${
-              meeting.queue.length === 1 ? "" : "s"
-            } ready`;
-          } else if (event.type === "error") {
-            throw new Error(event.message);
-          }
-        }
-      }
-    } catch (error) {
-      if (error.name !== "AbortError") failure = error.message;
-    } finally {
-      state.streamController = null;
-      meeting.busy = false;
-      meetingGenerate.disabled = false;
-    }
-
-    if (failure || !meeting.queue.length) {
-      showMeetingSetup();
-      toast(failure || "No speech was generated — try shorter notes.");
-      return;
-    }
-
-    showMeetingPresenter();
-    renderMeeting(0, false);
-  }
-
   // ---------------------------------------------------------------- wiring
   function wireEvents() {
     $("btn-start").addEventListener("click", () => {
@@ -1721,8 +1540,6 @@
       if (!state.voiceId) return;
       if (!window.confirm("Delete this cloned voice and record again?")) return;
       if (callSession.active) callSession.stop();
-      closeMeeting();
-      meeting.queue = [];
       player.stop();
       fetch("/api/forget", {
         method: "POST",
@@ -1764,32 +1581,6 @@
     });
 
     btnCallEnd.addEventListener("click", () => callSession.stop());
-
-    btnMeeting.addEventListener("click", openMeeting);
-    meetingGenerate.addEventListener("click", generateMeeting);
-    meetingClose.addEventListener("click", closeMeeting);
-    meetingEdit.addEventListener("click", () => {
-      meeting.audio.pause();
-      showMeetingSetup();
-      meetingText.focus();
-    });
-    meetingPlay.addEventListener("click", () => {
-      if (!meeting.queue.length) return;
-      if (meeting.audio.paused) {
-        if (!meeting.audio.src) renderMeeting(meeting.index, true);
-        else meeting.audio.play().catch(() => {});
-      } else {
-        meeting.audio.pause();
-      }
-    });
-    meetingPrev.addEventListener("click", () => {
-      if (meeting.queue.length) renderMeeting(Math.max(0, meeting.index - 1), true);
-    });
-    meetingNext.addEventListener("click", () => {
-      if (meeting.queue.length) {
-        renderMeeting(Math.min(meeting.queue.length - 1, meeting.index + 1), true);
-      }
-    });
 
     $("composer-hint").addEventListener("click", () => inputEl.focus());
 
@@ -1845,9 +1636,7 @@
     });
 
     document.addEventListener("keydown", (event) => {
-      if (event.key !== "Escape") return;
-      if (meeting.open) closeMeeting();
-      else if (questionRec) toggleMic();
+      if (event.key === "Escape" && questionRec) toggleMic();
     });
   }
 

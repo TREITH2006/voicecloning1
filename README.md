@@ -57,7 +57,6 @@ The important trick: the answer is split into sentences as the LLM writes it, an
 - **Voice call mode** — hands-free, continuous conversation: it detects when you stop talking, transcribes, answers out loud, and starts listening again until you press *End*. Silence detection adapts to the room noise.
 - **3D voice orb & hero field** — a shader sphere on the cloning screen (with an orbiting particle ring) and in AI Voice Chat: it tilts toward the cursor and swells with the microphone level. The landing page adds a full-width 3D point field that ripples toward the cursor. three.js is vendored locally, with CSS fallbacks and a reduced-motion path.
 - **Live audio visualiser** — while a sentence plays, its bubble shows a real-time equaliser and a pulsing avatar, so you can see the voice working.
-- **Meeting mode** — paste notes or a full script; the app speaks them in your cloned voice from a presenter view with play/pause, previous/next sentence and a progress bar. Built for reading into a call.
 - **Streamed sentences** — text streams in while audio is generated and queued for playback.
 - **Per-sentence replay** — click any sentence chip to hear just that line again.
 - **Speak your own text** — paste a paragraph and hear it read in the cloned voice.
@@ -138,8 +137,7 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 4. **Talk** — type a question, or tap the mic and speak. The AI's answer appears as text, and its sentences are spoken in your cloned voice as they finish generating.
 5. **Pick accent & language** — the bar under the voice card switches between **Indian** and **Offline**, and chooses one of 11 Indian languages. With Hindi selected the answer is translated and the Hindi line is shown under the English text. Switching takes effect on the next sentence.
 6. **AI Voice Chat** — tap *AI Voice Chat* in the voice bar for a hands-free conversation. A glass panel shows the state (*Listening / Transcribing / Speaking*), your last heard question and a timer; press *End chat* to hang up. It listens, notices when you stop speaking (~1.1 s of silence), transcribes, answers aloud, then listens again. Use the Indian accent — with the offline engine each turn takes ~50 s.
-7. **Meeting mode** — tap *Meeting*, paste your notes or script, press *Prepare voice*. A presenter view shows each sentence in large type: play/pause, jump back or forward, and close when you're done. Use it next to your meeting mic.
-8. **Extras** — *read my text* speaks a pasted paragraph; *reference* plays your original recording; *new voice* deletes the clone (and the Sarvam voice profile).
+7. **Extras** — *read my text* speaks a pasted paragraph; *reference* plays your original recording; *new voice* deletes the clone (and the Sarvam voice profile).
 
 A clone lives only for the current server session. To jump back into a chat with a voice you just created (useful for demos and for testing without a microphone), open:
 
