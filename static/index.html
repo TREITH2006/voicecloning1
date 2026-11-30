@@ -29,7 +29,7 @@
     <!-- ============================ INTRO ============================ -->
     <section class="screen is-active" id="screen-intro">
       <div class="hero">
-        <div class="tag"><span class="tag-dot"></span> zero-shot cloning · runs on this machine</div>
+        <div class="tag"><span class="tag-dot"></span> private voice cloning · on this device</div>
         <h1>Hear <em>yourself</em><br />say anything.</h1>
         <p class="lede">
           Record a few sentences. We clone your voice, then answer your questions
@@ -39,7 +39,7 @@
           <button class="btn primary xl" id="btn-start">
             <span class="rec-dot"></span> Start · record your voice
           </button>
-          <span class="hero-note">≈ 40 seconds · no signup · audio never leaves this computer</span>
+          <span class="hero-note">≈ 40 seconds · no signup · delete your voice anytime</span>
         </div>
       </div>
 
@@ -52,7 +52,7 @@
         <li class="howto-card">
           <span class="howto-num">02</span>
           <h3>We clone the voice</h3>
-          <p>XTTS-v2 learns your tone from that single recording — no training runs.</p>
+          <p>Your voice is modelled from that single recording — no training needed.</p>
         </li>
         <li class="howto-card">
           <span class="howto-num">03</span>
@@ -63,9 +63,11 @@
 
       <div class="privacy-strip">
         <span>Private by design</span><span class="sep"></span>
-        <span>No cloud, no account</span><span class="sep"></span>
-        <span>Audio deleted when the server stops</span>
+        <span>No account needed</span><span class="sep"></span>
+        <span>Delete your voice anytime</span>
       </div>
+
+      <footer class="site-footer">Developed by Team Adi</footer>
     </section>
 
     <!-- ============================ RECORD =========================== -->
@@ -145,19 +147,19 @@
             <div class="voice-sub" id="voice-sub">ready</div>
           </div>
           <div class="voice-actions">
-            <button class="chip-btn" id="btn-listen-ref">▶&nbsp; reference</button>
+            <button class="chip-btn" id="btn-listen-ref">▶&nbsp; sample</button>
             <button class="chip-btn" id="btn-read-text">✎&nbsp; read my text</button>
-            <button class="chip-btn" id="btn-call">☎&nbsp; voice call</button>
+            <button class="chip-btn" id="btn-call">◉&nbsp; AI Voice Chat</button>
             <button class="chip-btn" id="btn-new-voice">↺&nbsp; new voice</button>
           </div>
         </div>
 
         <div class="engine-bar" id="engine-bar" hidden>
           <div class="engine-group">
-            <span class="engine-label">Voice</span>
-            <div class="segmented" id="engine-seg" role="group" aria-label="Speech engine">
-              <button type="button" data-engine="sarvam">Sarvam · Indian</button>
-              <button type="button" data-engine="local">XTTS · offline</button>
+            <span class="engine-label">Accent</span>
+            <div class="segmented" id="engine-seg" role="group" aria-label="Voice accent">
+              <button type="button" data-engine="sarvam">Indian</button>
+              <button type="button" data-engine="local">Offline</button>
             </div>
           </div>
           <label class="engine-group" id="lang-group">
@@ -169,14 +171,16 @@
 
         <div class="chat-scroll" id="chat"></div>
 
-        <div class="call-bar" id="call-bar" hidden>
-          <span class="call-pulse" aria-hidden="true"></span>
-          <div class="call-copy">
-            <span class="call-title">Voice call</span>
-            <span class="call-status" id="call-status">Starting microphone…</span>
+        <div class="call-overlay" id="call-bar" hidden>
+          <div class="call-card">
+            <div class="call-orb" aria-hidden="true"><i></i><span></span><span></span></div>
+            <div class="call-title">AI Voice Chat</div>
+            <div class="call-status" id="call-status">Starting microphone…</div>
+            <div class="call-transcript" id="call-transcript"></div>
+            <div class="call-timer" id="call-timer">0:00</div>
+            <button class="btn danger" id="btn-call-end" type="button">End chat</button>
+            <div class="call-hint">Speak naturally — the assistant replies, then listens again.</div>
           </div>
-          <span class="call-timer" id="call-timer">0:00</span>
-          <button class="btn danger sm" id="btn-call-end" type="button">End</button>
         </div>
 
         <div class="composer">
@@ -193,7 +197,7 @@
             </svg>
           </button>
         </div>
-        <div class="composer-hint" id="composer-hint">Answers are written by a local AI and spoken in your cloned voice.</div>
+        <div class="composer-hint" id="composer-hint">Answers are spoken in your cloned voice.</div>
       </div>
     </section>
   </main>

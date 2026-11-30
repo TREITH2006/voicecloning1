@@ -8,8 +8,8 @@ Two speech engines, switchable per chat:
 
 | Engine | What it is | Speed (CPU laptop) |
 |---|---|---|
-| **Sarvam · Indian** (cloud) | Instant voice cloning + all 11 Indian languages, authentic Indian accent | ~1 s per sentence |
-| **XTTS · offline** | Coqui XTTS-v2, 17 languages, no network at all | ~30–40 s per sentence |
+| **Indian** (Sarvam, cloud) | Instant voice cloning + all 11 Indian languages, authentic Indian accent | ~1 s per sentence |
+| **Offline** (XTTS-v2) | Coqui XTTS-v2, 17 languages, no network at all | ~30–40 s per sentence |
 
 The AI that writes the answers always runs locally (Qwen2.5 via llama.cpp), so only the *speech* step is cloud when you pick Sarvam.
 
@@ -132,8 +132,8 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 2. **Record** — press *Start recording*, wait for the 3-2-1, then read the six sentences. *Next sentence* advances the teleprompter; press *Finish* after the last one. Aim for 20–30 seconds.
 3. **Review** — listen back, check the quality chips, then *Use this voice*.
 4. **Talk** — type a question, or tap the mic and speak. The AI's answer appears as text, and its sentences are spoken in your cloned voice as they finish generating.
-5. **Pick accent & language** — the bar under the voice card switches between **Sarvam · Indian** and **XTTS · offline**, and chooses one of 11 Indian languages. With Hindi selected the answer is translated and the Hindi line is shown under the English text. Switching takes effect on the next sentence.
-6. **Voice call** — tap *☎ voice call* in the voice bar for a hands-free conversation. It listens, notices when you stop speaking (~1.1 s of silence), transcribes, answers aloud, then listens again. The red bar shows the state (*Listening / Transcribing / Speaking*) and a call timer; press *End* to hang up. Use Sarvam for this — with XTTS each turn takes ~50 s.
+5. **Pick accent & language** — the bar under the voice card switches between **Indian** and **Offline**, and chooses one of 11 Indian languages. With Hindi selected the answer is translated and the Hindi line is shown under the English text. Switching takes effect on the next sentence.
+6. **AI Voice Chat** — tap *AI Voice Chat* in the voice bar for a hands-free conversation. A glass panel shows the state (*Listening / Transcribing / Speaking*), your last heard question and a timer; press *End chat* to hang up. It listens, notices when you stop speaking (~1.1 s of silence), transcribes, answers aloud, then listens again. Use the Indian accent — with the offline engine each turn takes ~50 s.
 7. **Extras** — *read my text* speaks a pasted paragraph; *reference* plays your original recording; *new voice* deletes the clone (and the Sarvam voice profile).
 
 A clone lives only for the current server session. To jump back into a chat with a voice you just created (useful for demos and for testing without a microphone), open:
@@ -318,7 +318,7 @@ python scripts/test_sarvam.py        # Indian voice: clone → Hindi answer → 
 - **Sarvam engine:** the reference clip is uploaded once to create a voice profile, and each spoken sentence (plus its translation) is sent to Sarvam for synthesis. Nothing else leaves the machine. The profile is deleted on *new voice*, on `/api/forget`, and at server shutdown.
 - **Groq (optional):** only if `GROQ_API_KEY` is set, question text is sent to Groq for the answer.
 - Reference recordings and generated audio live in `data/` (git-ignored) and are **deleted on server shutdown and again at startup**.
-- In **voice call** mode the microphone stays open for the whole call; the red bar is always visible while it does, and the track is released the moment you press *End*.
+- In **AI Voice Chat** the microphone stays open for the whole session; the panel is always visible while it does, and the track is released the moment you press *End chat*.
 - `POST /api/forget` removes a voice immediately, locally and on Sarvam.
 - No analytics, no cookies, no accounts.
 

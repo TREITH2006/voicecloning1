@@ -192,7 +192,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 28px 60px; }
 /* ------------------------------------------------------------------ hero */
 .hero {
   max-width: 880px;
-  margin: 7vh auto 0;
+  margin: 4vh auto 0;
   text-align: center;
 }
 
@@ -221,7 +221,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 28px 60px; }
 }
 
 .hero h1 {
-  margin: 26px 0 0;
+  margin: 20px 0 0;
   font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia,
     "Times New Roman", serif;
   font-size: clamp(2.9rem, 7.4vw, 5.4rem);
@@ -245,7 +245,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 28px 60px; }
 }
 
 .hero-actions {
-  margin-top: 34px;
+  margin-top: 26px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -322,14 +322,12 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 28px 60px; }
 
 .btn.xl { padding: 1.05rem 1.95rem; font-size: 1.02rem; }
 
-.btn.sm { padding: 0.45rem 0.95rem; font-size: 0.78rem; }
-
 .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
 
 /* ------------------------------------------------------------------ howto */
 .howto {
   list-style: none;
-  margin: 9vh auto 0;
+  margin: 5vh auto 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -381,7 +379,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 28px 60px; }
 .howto-card p { margin: 0; color: var(--muted); font-size: 0.88rem; line-height: 1.55; }
 
 .privacy-strip {
-  margin: 7vh auto 0;
+  margin: 4vh auto 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -398,13 +396,21 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 28px 60px; }
   background: var(--dim);
 }
 
+.site-footer {
+  margin: 4vh auto 0;
+  text-align: center;
+  font-size: 0.76rem;
+  letter-spacing: 0.05em;
+  color: var(--dim);
+}
+
 /* --------------------------------------------------------------- recording */
 .record-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
   gap: 18px;
   max-width: 1020px;
-  margin: 5vh auto 0;
+  margin: 3vh auto 0;
   align-items: start;
 }
 
@@ -415,7 +421,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 28px 60px; }
   backdrop-filter: var(--blur);
   -webkit-backdrop-filter: var(--blur);
   box-shadow: var(--glass-shadow);
-  padding: 26px;
+  padding: 22px;
 }
 
 .panel-head {
@@ -447,11 +453,11 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 28px 60px; }
 
 .prompt-stage {
   position: relative;
-  min-height: 205px;
+  min-height: 168px;
   display: grid;
   place-items: center;
-  padding: 24px 10px;
-  margin-top: 8px;
+  padding: 18px 10px;
+  margin-top: 6px;
 }
 
 .prompt-text {
@@ -591,7 +597,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 28px 60px; }
 /* ----------------------------------------------------------------- cloning */
 .clone-wrap {
   max-width: 560px;
-  margin: 9vh auto 0;
+  margin: 5vh auto 0;
   text-align: center;
 }
 
@@ -682,8 +688,8 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 28px 60px; }
 /* -------------------------------------------------------------------- chat */
 .chat-shell {
   max-width: 900px;
-  margin: 22px auto 0;
-  height: calc(100dvh - 118px);
+  margin: 14px auto 0;
+  height: calc(100dvh - 104px);
   display: flex;
   flex-direction: column;
   min-height: 480px;
@@ -841,63 +847,90 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 28px 60px; }
 
 .engine-note strong { color: var(--secondary-deep); font-weight: 600; }
 
-/* --------------------------------------------------------------- voice call */
-.call-bar {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 8px;
-  padding: 10px 14px;
-  border: 1px solid rgba(180, 85, 60, 0.3);
-  border-radius: 14px;
-  background: linear-gradient(100deg, rgba(232, 184, 122, 0.32), rgba(255, 255, 255, 0.55));
+/* ------------------------------------------------------------ AI voice chat */
+.call-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(244, 241, 232, 0.62);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: rise 0.25s ease both;
+}
+
+.call-card {
+  width: min(430px, 92vw);
+  padding: 34px 30px 26px;
+  border-radius: 28px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-strong);
   backdrop-filter: var(--blur);
   -webkit-backdrop-filter: var(--blur);
-  box-shadow: 0 14px 30px -26px rgba(180, 85, 60, 0.45);
+  box-shadow: 0 44px 90px -44px rgba(47, 59, 36, 0.6);
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
 }
 
-.call-pulse {
-  width: 10px;
-  height: 10px;
-  flex: none;
+.call-orb { position: relative; width: 118px; height: 118px; margin-bottom: 8px; }
+
+.call-orb i {
+  position: absolute;
+  inset: 16px;
   border-radius: 50%;
-  background: var(--danger);
-  animation: call-pulse 1.4s ease-out infinite;
+  background: conic-gradient(from 0deg, #6b8f47, #c9d6a3, #e8b87a, #6b8f47);
+  filter: blur(14px);
+  opacity: 0.9;
+  animation: spin 3.4s linear infinite;
 }
 
-@keyframes call-pulse {
-  0% { box-shadow: 0 0 0 0 rgba(180, 85, 60, 0.5); }
-  70% { box-shadow: 0 0 0 10px rgba(180, 85, 60, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(180, 85, 60, 0); }
+.call-orb span {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(107, 143, 71, 0.32);
+  animation: ripple 2.6s ease-out infinite;
 }
 
-.call-bar.is-speaking .call-pulse { background: var(--secondary); }
-.call-bar.is-thinking .call-pulse { background: var(--warn); }
+.call-orb span:nth-child(2) { animation-delay: 0.9s; }
+.call-orb span:nth-child(3) { animation-delay: 1.8s; }
 
-.call-copy { display: flex; flex-direction: column; min-width: 0; }
+.call-overlay.is-speaking .call-orb i { animation-duration: 1.5s; }
+.call-overlay.is-thinking .call-orb i { animation-duration: 2.3s; }
 
 .call-title {
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-  color: var(--dim);
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font-size: 1.35rem;
+  letter-spacing: -0.01em;
+  color: var(--ink);
 }
 
-.call-status {
-  font-size: 0.86rem;
-  color: var(--ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.call-status { font-size: 0.95rem; font-weight: 600; color: var(--secondary-deep); }
+
+.call-transcript {
+  min-height: 1.3em;
+  max-width: 100%;
+  font-size: 0.85rem;
+  font-style: italic;
+  color: var(--muted);
 }
 
 .call-timer {
-  margin-left: auto;
+  font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
-  font-size: 0.82rem;
-  color: var(--muted);
+  color: var(--dim);
+  margin: 4px 0 10px;
+}
+
+.call-hint {
+  font-size: 0.72rem;
+  color: var(--dim);
+  margin-top: 6px;
+  line-height: 1.5;
 }
 
 #btn-call.is-active {
@@ -909,13 +942,16 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 28px 60px; }
 .chat-scroll {
   flex: 1;
   overflow-y: auto;
-  padding: 26px 6px 20px;
+  padding: 16px 6px 12px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
   scrollbar-width: thin;
   scrollbar-color: rgba(47, 59, 36, 0.22) transparent;
 }
+
+/* Keep the conversation anchored just above the composer. */
+.chat-scroll::before { content: ""; margin-top: auto; }
 
 .chat-scroll::-webkit-scrollbar { width: 8px; }
 

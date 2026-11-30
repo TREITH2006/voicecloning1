@@ -76,6 +76,7 @@
   const btnCall = $("btn-call");
   const callBar = $("call-bar");
   const callStatus = $("call-status");
+  const callTranscript = $("call-transcript");
   const callTimer = $("call-timer");
   const btnCallEnd = $("btn-call-end");
   const engineBar = $("engine-bar");
@@ -159,31 +160,22 @@
     if (problem) {
       pill.dataset.state = "error";
       engineText.textContent =
-        status.llm.status === "missing" && problem === "llm"
-          ? "AI model missing"
-          : `${problem.toUpperCase()} error`;
-      pill.title = status[problem].error || "Model error";
+        problem === "llm" ? "Assistant unavailable" : "Voice service unavailable";
+      pill.title = "A required service could not start.";
       return;
     }
 
     const loading = keys.find((k) => ["idle", "loading"].includes(status[k].status));
     if (loading) {
-      const names = { tts: "voice model", llm: "local AI", asr: "transcription" };
       pill.dataset.state = "loading";
-      engineText.textContent = `loading ${names[loading]}…`;
-      pill.title = "Models load in the background — you can record meanwhile.";
+      engineText.textContent = "Preparing…";
+      pill.title = "Getting the voice experience ready.";
       return;
     }
 
     pill.dataset.state = "ready";
-    if (sarvamEnabled && state.engine === "sarvam") {
-      engineText.textContent = "ready · Sarvam voices";
-      pill.title = `Voice: Sarvam ${speech.sarvam.model} · AI: ${status.llm.model} (${status.llm.backend}) · STT: ${status.asr.model}`;
-    } else {
-      engineText.textContent =
-        status.llm.backend === "cloud" ? `ready · ${status.llm.model}` : "ready · fully offline";
-      pill.title = `Voice: ${status.tts.model} · AI: ${status.llm.model} (${status.llm.backend}) · STT: ${status.asr.model}`;
-    }
+    engineText.textContent = "Ready";
+    pill.title = "Voice cloning and the assistant are ready.";
   }
 
   function populateLanguages(languages) {
@@ -221,7 +213,7 @@
 
     const sarvamButton = engineSeg.querySelector('[data-engine="sarvam"]');
     sarvamButton.disabled = state.sarvamOk === false;
-    sarvamButton.title = state.sarvamOk === false ? state.sarvamError || "Sarvam voice unavailable" : "";
+    sarvamButton.title = state.sarvamOk === false ? "Cloud voice is unavailable" : "";
     if (state.engine === "sarvam" && state.sarvamOk === false) state.engine = "local";
 
     syncEngineUI();
@@ -234,15 +226,15 @@
 
   function updateHint() {
     if (state.engine === "sarvam") {
-      engineNote.innerHTML = `<strong>Cloud</strong> · Sarvam ${(state.speech?.sarvam?.model) || "voice"}`;
+      engineNote.innerHTML = "<strong>Cloud</strong>";
       composerHint.textContent = `Answers are spoken in ${languageLabel()} with your cloned voice.`;
     } else {
-      engineNote.innerHTML = "<strong>Offline</strong> · XTTS-v2 on this machine";
+      engineNote.innerHTML = "<strong>On-device</strong>";
       composerHint.textContent =
-        "Answers are written by a local AI and spoken in your cloned voice.";
+        "Answers are written on this device and spoken in your cloned voice.";
     }
     if (state.speech?.sarvam?.status === "error") {
-      engineNote.innerHTML = '<span style="color:var(--red)">Sarvam unavailable</span>';
+      engineNote.innerHTML = '<span style="color:var(--danger)">Cloud unavailable</span>';
     }
   }
 
@@ -972,14 +964,12 @@
       state.sarvamError = sarvamInfo.error || null;
       if (!state.sarvamOk && state.engine === "sarvam") {
         state.engine = "local";
-        toast("Sarvam voice unavailable — using offline XTTS instead.");
+        toast("Cloud voice is unavailable — switched to on-device mode.");
       }
     }
     syncEngineUI();
 
-    voiceSub.textContent = `ready · ${clone.duration.toFixed(1)}s reference · ${Math.round(
-      clone.sample_rate / 1000
-    )} kHz`;
+    voiceSub.textContent = `ready · ${clone.duration.toFixed(1)}s sample`;
 
     chatEl.innerHTML = "";
     player.stop();
@@ -1080,7 +1070,7 @@
 
   async function toggleMic() {
     if (callSession.active) {
-      toast("You are in a voice call — end it to use the mic button.");
+      toast("You are in AI Voice Chat — end it to use the mic button.");
       return;
     }
     if (!state.voiceId) {
@@ -1187,6 +1177,7 @@
       btnCall.classList.add("is-active");
       callStatus.textContent = "Starting microphone…";
       callTimer.textContent = "0:00";
+      callTranscript.textContent = "";
 
       let stream;
       try {
@@ -1335,6 +1326,7 @@
       this.uttStart = performance.now();
       this.lastVoice = this.uttStart;
       this.chunks = [];
+      callTranscript.textContent = "";
       this.mime = pickMime();
       this.media = new MediaRecorder(
         this.stream,
@@ -1405,7 +1397,8 @@
     async answer(question) {
       if (!this.active) return;
       this.mode = "thinking";
-      this.setPhase("thinking", `“${truncate(question, 64)}”`);
+      callTranscript.textContent = `“${truncate(question, 70)}”`;
+      this.setPhase("thinking", "Thinking…");
       await ask(question);
       if (!this.active) return;
       this.mode = "speaking";
