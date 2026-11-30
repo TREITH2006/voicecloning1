@@ -1,0 +1,17 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Downloaded models (recreated by scripts/download_models.sh)
+models/
+
+# Ephemeral user audio
+data/voices/
+data/turns/
+
+# Local config (contains the Sarvam API key — never commit)
+.env
+
+# OS noise
+.DS_Store

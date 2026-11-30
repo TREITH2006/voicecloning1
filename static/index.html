@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VoiceClone — hear yourself say anything</title>
+  <meta name="description" content="Record a few sentences and talk to an AI that answers in your cloned voice. Runs locally on open-source models." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%237c5cff'/%3E%3Cpath d='M16 7v18M10 12v8M22 12v8M5 15v2M27 15v2' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="url(#g)"/><path d="M16 7v18M10 12v8M22 12v8M5 15v2M27 15v2" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><defs><linearGradient id="g" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#7c5cff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs></svg>
+      </span>
+      <span class="brand-name">VoiceClone</span>
+    </div>
+    <div class="engine-pill" id="engine-pill" data-state="loading" title="Model status">
+      <span class="pill-dot"></span>
+      <span id="engine-text">warming up models…</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============================ INTRO ============================ -->
+    <section class="screen is-active" id="screen-intro">
+      <div class="hero">
+        <div class="tag"><span class="tag-dot"></span> zero-shot cloning · runs on this machine</div>
+        <h1>Hear <em>yourself</em><br />say anything.</h1>
+        <p class="lede">
+          Record a few sentences. We clone your voice, then answer your questions
+          out loud — in your own tone, with your own rhythm.
+        </p>
+        <div class="hero-actions">
+          <button class="btn primary xl" id="btn-start">
+            <span class="rec-dot"></span> Start · record your voice
+          </button>
+          <span class="hero-note">≈ 40 seconds · no signup · audio never leaves this computer</span>
+        </div>
+      </div>
+
+      <ol class="howto">
+        <li class="howto-card">
+          <span class="howto-num">01</span>
+          <h3>Read six sentences</h3>
+          <p>A guided teleprompter keeps you on pace for a clean 30-second sample.</p>
+        </li>
+        <li class="howto-card">
+          <span class="howto-num">02</span>
+          <h3>We clone the voice</h3>
+          <p>XTTS-v2 learns your tone from that single recording — no training runs.</p>
+        </li>
+        <li class="howto-card">
+          <span class="howto-num">03</span>
+          <h3>Ask anything</h3>
+          <p>The answer is written by an AI and spoken back in your voice, sentence by sentence.</p>
+        </li>
+      </ol>
+
+      <div class="privacy-strip">
+        <span>Private by design</span><span class="sep"></span>
+        <span>No cloud, no account</span><span class="sep"></span>
+        <span>Audio deleted when the server stops</span>
+      </div>
+    </section>
+
+    <!-- ============================ RECORD =========================== -->
+    <section class="screen" id="screen-record">
+      <div class="record-grid">
+        <div class="panel record-panel">
+          <div class="panel-head">
+            <div>
+              <div class="eyebrow">Read aloud</div>
+              <div class="counter" id="prompt-counter">Sentence 1 of 6</div>
+            </div>
+            <div class="timer" id="timer">0:00</div>
+          </div>
+
+          <div class="prompt-stage">
+            <p class="prompt-text" id="prompt-text">Press start, then read each sentence as it appears.</p>
+            <div class="countdown" id="countdown" hidden><span>3</span></div>
+          </div>
+
+          <div class="meter" id="meter" aria-hidden="true"></div>
+          <div class="meter-caption" id="meter-caption">Microphone idle</div>
+
+          <div class="record-actions" id="record-actions">
+            <button class="btn primary" id="btn-record">Start recording</button>
+            <button class="btn ghost" id="btn-next" hidden>Next sentence →</button>
+            <button class="btn danger" id="btn-stop" hidden>Stop</button>
+            <button class="btn ghost quiet" id="btn-back">Cancel</button>
+          </div>
+
+          <div class="preview" id="preview" hidden>
+            <div class="preview-head">Listen back before cloning</div>
+            <audio id="preview-audio" controls preload="metadata"></audio>
+            <div class="quality" id="quality"></div>
+            <div class="record-actions">
+              <button class="btn ghost" id="btn-redo">Re-record</button>
+              <button class="btn primary" id="btn-use">Use this voice →</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="panel tips-panel">
+          <h3>For the best clone</h3>
+          <ul>
+            <li>Quiet room — no fan, music or traffic noise.</li>
+            <li>Speak naturally, not slowly or shouted.</li>
+            <li>Keep a steady distance from the microphone.</li>
+            <li>Read all six sentences; about thirty seconds.</li>
+          </ul>
+          <div class="tip-note">Read like you're explaining something to a friend.</div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============================ CLONING ========================== -->
+    <section class="screen" id="screen-clone">
+      <div class="clone-wrap">
+        <div class="orb" aria-hidden="true"><span></span><span></span><span></span><i></i></div>
+        <h2 id="clone-title">Cloning your voice…</h2>
+        <p class="clone-sub" id="clone-sub">Analysing the recording</p>
+        <ul class="clone-steps" id="clone-steps">
+          <li data-step="0">Decoding audio</li>
+          <li data-step="1">Cleaning &amp; normalising</li>
+          <li data-step="2">Learning your tone</li>
+          <li data-step="3">Warming up the voice</li>
+        </ul>
+        <button class="btn ghost quiet" id="btn-clone-back" hidden>Back</button>
+      </div>
+    </section>
+
+    <!-- ============================== CHAT =========================== -->
+    <section class="screen" id="screen-chat">
+      <div class="chat-shell">
+        <div class="voice-bar">
+          <div class="voice-avatar">YOU</div>
+          <div class="voice-meta">
+            <div class="voice-name">Your cloned voice</div>
+            <div class="voice-sub" id="voice-sub">ready</div>
+          </div>
+          <div class="voice-actions">
+            <button class="chip-btn" id="btn-listen-ref">▶&nbsp; reference</button>
+            <button class="chip-btn" id="btn-read-text">✎&nbsp; read my text</button>
+            <button class="chip-btn" id="btn-call">☎&nbsp; voice call</button>
+            <button class="chip-btn" id="btn-new-voice">↺&nbsp; new voice</button>
+          </div>
+        </div>
+
+        <div class="engine-bar" id="engine-bar" hidden>
+          <div class="engine-group">
+            <span class="engine-label">Voice</span>
+            <div class="segmented" id="engine-seg" role="group" aria-label="Speech engine">
+              <button type="button" data-engine="sarvam">Sarvam · Indian</button>
+              <button type="button" data-engine="local">XTTS · offline</button>
+            </div>
+          </div>
+          <label class="engine-group" id="lang-group">
+            <span class="engine-label">Language</span>
+            <select id="lang-select"></select>
+          </label>
+          <span class="engine-note" id="engine-note"></span>
+        </div>
+
+        <div class="chat-scroll" id="chat"></div>
+
+        <div class="call-bar" id="call-bar" hidden>
+          <span class="call-pulse" aria-hidden="true"></span>
+          <div class="call-copy">
+            <span class="call-title">Voice call</span>
+            <span class="call-status" id="call-status">Starting microphone…</span>
+          </div>
+          <span class="call-timer" id="call-timer">0:00</span>
+          <button class="btn danger sm" id="btn-call-end" type="button">End</button>
+        </div>
+
+        <div class="composer">
+          <button class="mic-btn" id="btn-mic" title="Ask by voice" aria-label="Ask by voice">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/>
+              <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/>
+            </svg>
+          </button>
+          <input id="input" type="text" placeholder="Ask anything… (or tap the mic)" autocomplete="off" spellcheck="false" />
+          <button class="send-btn" id="btn-send" title="Send" aria-label="Send">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h13M12 5l7 7-7 7"/>
+            </svg>
+          </button>
+        </div>
+        <div class="composer-hint" id="composer-hint">Answers are written by a local AI and spoken in your cloned voice.</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Custom text dialog -->
+  <dialog id="text-dialog" class="dialog">
+    <div class="dialog-inner">
+      <h3>Speak your own text</h3>
+      <p>Paste any paragraph and hear it read in your cloned voice.</p>
+      <textarea id="text-input" rows="6" placeholder="Paste or type the text you want to hear…"></textarea>
+      <div class="dialog-actions">
+        <button class="btn ghost" id="btn-text-cancel" type="button">Cancel</button>
+        <button class="btn primary" id="btn-text-speak" type="button">Speak it</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
