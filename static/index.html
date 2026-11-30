@@ -124,7 +124,7 @@
     <!-- ============================ CLONING ========================== -->
     <section class="screen" id="screen-clone">
       <div class="clone-wrap">
-        <div class="orb" aria-hidden="true"><span></span><span></span><span></span><i></i></div>
+        <div class="orb-3d" id="orb-clone" aria-hidden="true"></div>
         <h2 id="clone-title">Cloning your voice…</h2>
         <p class="clone-sub" id="clone-sub">Analysing the recording</p>
         <ul class="clone-steps" id="clone-steps">
@@ -173,7 +173,7 @@
 
         <div class="call-overlay" id="call-bar" hidden>
           <div class="call-card">
-            <div class="call-orb" aria-hidden="true"><i></i><span></span><span></span></div>
+            <div class="orb-3d call-orb-3d" id="orb-call" aria-hidden="true"></div>
             <div class="call-title">AI Voice Chat</div>
             <div class="call-status" id="call-status">Starting microphone…</div>
             <div class="call-transcript" id="call-transcript"></div>
@@ -218,5 +218,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="/static/app.js"></script>
+  <script type="module" src="/static/orb3d.js"></script>
 </body>
 </html>

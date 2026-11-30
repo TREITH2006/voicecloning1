@@ -601,35 +601,24 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 28px 60px; }
   text-align: center;
 }
 
-.orb { position: relative; width: 176px; height: 176px; margin: 0 auto 28px; }
-
-.orb i {
-  position: absolute;
-  inset: 22px;
+.orb-3d {
+  position: relative;
+  width: 176px;
+  height: 176px;
+  margin: 0 auto 24px;
   border-radius: 50%;
-  background: conic-gradient(from 0deg, #6b8f47, #c9d6a3, #e8b87a, #6b8f47);
-  filter: blur(18px);
-  opacity: 0.85;
-  animation: spin 3.6s linear infinite;
+  background: radial-gradient(circle at 35% 30%, #d7e5b6, #6b8f47 62%, #557238);
+  filter: drop-shadow(0 22px 38px rgba(47, 59, 36, 0.32));
+  touch-action: none;
 }
 
-.orb span {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 1px solid rgba(107, 143, 71, 0.35);
-  animation: ripple 2.7s ease-out infinite;
+/* three.js canvas replaces the CSS fallback once it renders */
+.orb-3d.has-canvas {
+  background: transparent;
+  filter: drop-shadow(0 18px 30px rgba(47, 59, 36, 0.26));
 }
 
-.orb span:nth-child(2) { animation-delay: 0.9s; }
-.orb span:nth-child(3) { animation-delay: 1.8s; }
-
-@keyframes spin { to { transform: rotate(360deg); } }
-
-@keyframes ripple {
-  0% { transform: scale(0.55); opacity: 0.75; }
-  100% { transform: scale(1.35); opacity: 0; }
-}
+.orb-3d canvas { width: 100%; height: 100%; display: block; }
 
 .clone-wrap h2 {
   margin: 0;
@@ -876,31 +865,11 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 28px 60px; }
   text-align: center;
 }
 
-.call-orb { position: relative; width: 118px; height: 118px; margin-bottom: 8px; }
-
-.call-orb i {
-  position: absolute;
-  inset: 16px;
-  border-radius: 50%;
-  background: conic-gradient(from 0deg, #6b8f47, #c9d6a3, #e8b87a, #6b8f47);
-  filter: blur(14px);
-  opacity: 0.9;
-  animation: spin 3.4s linear infinite;
+.call-orb-3d {
+  width: 122px;
+  height: 122px;
+  margin: 0 0 8px;
 }
-
-.call-orb span {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 1px solid rgba(107, 143, 71, 0.32);
-  animation: ripple 2.6s ease-out infinite;
-}
-
-.call-orb span:nth-child(2) { animation-delay: 0.9s; }
-.call-orb span:nth-child(3) { animation-delay: 1.8s; }
-
-.call-overlay.is-speaking .call-orb i { animation-duration: 1.5s; }
-.call-overlay.is-thinking .call-orb i { animation-duration: 2.3s; }
 
 .call-title {
   font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;

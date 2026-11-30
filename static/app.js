@@ -886,6 +886,7 @@
 
   function startCloneProgress() {
     cloneTitle.textContent = "Cloning your voice…";
+    if (orbClone) orbClone.setState("thinking");
     cloneSteps.forEach((li) => li.classList.remove("is-active", "is-done"));
     cloneSub.textContent = "Analysing the recording";
     btnCloneBack.hidden = true;
@@ -1142,6 +1143,23 @@
     });
   }
 
+  // -------------------------------------------------------------- 3D orbs
+  // three.js is vendored locally; if WebGL is unavailable the CSS fallback
+  // in .orb-3d stays visible and everything else keeps working.
+  let orbClone = null;
+  let orbCall = null;
+
+  function mountOrbs() {
+    if (!window.VoiceOrb) return;
+    orbClone = window.VoiceOrb.mount(document.getElementById("orb-clone"), {
+      autoPulse: true,
+    });
+    orbCall = window.VoiceOrb.mount(document.getElementById("orb-call"), {
+      autoPulse: true,
+      pointerTarget: document.querySelector(".call-overlay"),
+    });
+  }
+
   class CallSession {
     constructor() {
       this.active = false;
@@ -1254,6 +1272,10 @@
       callBar.hidden = true;
       callBar.classList.remove("is-speaking", "is-thinking");
       btnCall.classList.remove("is-active");
+      if (orbCall) {
+        orbCall.setLevel(0);
+        orbCall.setState("idle");
+      }
       // Stop the answer that was being generated for this call.
       if (state.streamController) state.streamController.abort();
       player.stop();
@@ -1263,6 +1285,7 @@
       callBar.classList.toggle("is-speaking", phase === "speaking");
       callBar.classList.toggle("is-thinking", phase === "thinking" || phase === "transcribing");
       if (text) callStatus.textContent = text;
+      if (orbCall) orbCall.setState(phase === "transcribing" ? "thinking" : phase);
     }
 
     listen() {
@@ -1290,6 +1313,14 @@
       if (!this.active) return;
       const rms = this.rms();
       const now = performance.now();
+
+      if (orbCall) {
+        if (this.mode === "listening" || this.mode === "recording") {
+          orbCall.setLevel(Math.min(1, rms * 6));
+        } else if (this.mode === "speaking") {
+          orbCall.setLevel(0.4 + 0.3 * Math.sin(now / 150));
+        }
+      }
 
       if (this.mode === "listening") {
         // Learn the room noise only while it is quiet. Adapting during loud
@@ -1596,6 +1627,9 @@
 
     pollStatus();
     setInterval(pollStatus, 4000);
+
+    if (document.readyState === "complete") mountOrbs();
+    else window.addEventListener("load", mountOrbs, { once: true });
 
     const requested = new URLSearchParams(window.location.search).get("voice");
     if (requested) resumeVoice(requested);

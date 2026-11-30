@@ -55,6 +55,7 @@ The important trick: the answer is split into sentences as the LLM writes it, an
 - **Offline fallback** — with no API key the same app runs entirely on this machine using XTTS-v2.
 - **Talk or type** — ask by microphone (faster-whisper) or keyboard.
 - **Voice call mode** — hands-free, continuous conversation: it detects when you stop talking, transcribes, answers out loud, and starts listening again until you press *End*. Silence detection adapts to the room noise.
+- **3D voice orb** — a shader sphere on the cloning screen and in AI Voice Chat: it tilts toward the cursor and swells with the microphone level. Runs on three.js, vendored locally, with a CSS fallback and a reduced-motion path.
 - **Streamed sentences** — text streams in while audio is generated and queued for playback.
 - **Per-sentence replay** — click any sentence chip to hear just that line again.
 - **Speak your own text** — paste a paragraph and hear it read in the cloned voice.
@@ -72,6 +73,7 @@ The important trick: the answer is split into sentences as the LLM writes it, an
 | LLM (optional cloud) | Groq OpenAI-compatible API | — | Auto-enabled by `GROQ_API_KEY` |
 | Translation (Indic) | Sarvam Mayura | Commercial API | English → chosen Indian language |
 | Speech-to-text | [faster-whisper](https://github.com/SYSTRAN/faster-whisper) | MIT | int8 on CPU, `base.en` by default |
+| 3D voice orb | [three.js](https://github.com/mrdoob/three.js) | MIT | Vendored in `static/vendor`, cursor + audio reactive |
 | Web server | [FastAPI](https://github.com/fastapi/fastapi) | MIT | NDJSON streaming |
 | Frontend | vanilla HTML/CSS/JS | — | No build step |
 
@@ -212,7 +214,8 @@ voice-clone/
 │   ├── streaming.py        # incremental sentence splitter + text cleaner
 │   ├── prompts.py          # recording prompts and greeting
 │   └── config.py           # env-driven settings
-├── static/                 # index.html, style.css, app.js
+├── static/                 # index.html, style.css, app.js, orb3d.js
+│   └── vendor/             # three.js + its MIT licence (offline, no CDN)
 ├── scripts/
 │   ├── download_models.sh  # GGUF + XTTS + Whisper, with URL fallbacks
 │   ├── part1_clone_test.py # clone engine check + speed measurement
