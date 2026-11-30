@@ -290,6 +290,7 @@
       this.owner = null;
       this.audio.pause();
       this.audio.removeAttribute("src");
+      stopViz();
       this.notify();
     },
 
@@ -305,10 +306,60 @@
     notify() { this.listeners.forEach((fn) => fn(this)); },
   };
 
-  player.audio.addEventListener("ended", () => { player.current = null; player.next(); });
+  player.audio.addEventListener("ended", () => { stopViz(); player.current = null; player.next(); });
   player.audio.addEventListener("timeupdate", () => player.notify());
-  player.audio.addEventListener("play", () => player.notify());
-  player.audio.addEventListener("pause", () => player.notify());
+  player.audio.addEventListener("play", () => { setupViz(); startViz(); player.notify(); });
+  player.audio.addEventListener("pause", () => { stopViz(); player.notify(); });
+
+  // Live visualiser for the sentence that is playing.
+  const viz = { ctx: null, analyser: null, data: null, raf: 0 };
+
+  function setupViz() {
+    if (viz.ctx) {
+      viz.ctx.resume?.().catch(() => {});
+      return;
+    }
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+      const source = ctx.createMediaElementSource(player.audio);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 128;
+      analyser.smoothingTimeConstant = 0.72;
+      source.connect(analyser);
+      analyser.connect(ctx.destination);
+      ctx.resume?.().catch(() => {});
+      viz.ctx = ctx;
+      viz.analyser = analyser;
+      viz.data = new Uint8Array(analyser.frequencyBinCount);
+    } catch (error) {
+      viz.ctx = null; // keep playing without the visualiser
+    }
+  }
+
+  function startViz() {
+    if (!viz.analyser || viz.raf) return;
+    const tick = () => {
+      viz.raf = requestAnimationFrame(tick);
+      const owner = player.owner;
+      if (!owner) return;
+      viz.analyser.getByteFrequencyData(viz.data);
+      const bars = owner.el.querySelectorAll(".viz i");
+      for (let i = 0; i < bars.length; i++) {
+        const value = viz.data[3 + i * 3] / 255;
+        bars[i].style.height = `${Math.max(14, Math.min(100, value * 130))}%`;
+      }
+    };
+    viz.raf = requestAnimationFrame(tick);
+  }
+
+  function stopViz() {
+    cancelAnimationFrame(viz.raf);
+    viz.raf = 0;
+    document.querySelectorAll(".viz i").forEach((bar) => {
+      bar.style.height = "18%";
+    });
+  }
 
   function updatePlayers() {
     document.querySelectorAll(".msg.assistant").forEach((el) => {
@@ -324,6 +375,8 @@
 
       const isOwner = player.owner === msg && !!player.current;
       const isPlaying = isOwner && !player.audio.paused;
+
+      el.classList.toggle("is-speaking", isPlaying);
 
       playIcon.hidden = isPlaying;
       pauseIcon.hidden = !isPlaying;
@@ -386,6 +439,7 @@
           </button>
           <div class="progress"><i></i></div>
           <span class="player-time">0:00</span>
+          <div class="viz" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
         </div>
         <div class="chips"></div>
         <div class="spoken-text" hidden></div>
@@ -1148,11 +1202,14 @@
   // in .orb-3d stays visible and everything else keeps working.
   let orbClone = null;
   let orbCall = null;
+  let orbHero = null;
 
   function mountOrbs() {
     if (!window.VoiceOrb) return;
+    orbHero = window.VoiceOrb.mountHero(document.getElementById("orb-hero"));
     orbClone = window.VoiceOrb.mount(document.getElementById("orb-clone"), {
       autoPulse: true,
+      orbit: true,
     });
     orbCall = window.VoiceOrb.mount(document.getElementById("orb-call"), {
       autoPulse: true,

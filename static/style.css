@@ -189,6 +189,24 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 28px 60px; }
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* ---------------------------------------------------------------- hero 3D */
+#screen-intro { position: relative; }
+
+.hero-3d {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: min(620px, 72vh);
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.9;
+  mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
+}
+
+.hero-3d canvas { width: 100%; height: 100%; display: block; }
+
+.hero, .howto, .privacy-strip, .site-footer { position: relative; z-index: 1; }
+
 /* ------------------------------------------------------------------ hero */
 .hero {
   max-width: 880px;
@@ -1072,6 +1090,34 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 28px 60px; }
   font-variant-numeric: tabular-nums;
   min-width: 62px;
   text-align: right;
+}
+
+/* live audio visualiser shown while a message plays */
+.viz {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+  width: 30px;
+  flex: none;
+}
+
+.viz i {
+  width: 3px;
+  height: 18%;
+  border-radius: 99px;
+  background: linear-gradient(180deg, #a9c77a, #557238);
+  transition: height 0.07s linear, opacity 0.2s ease;
+  opacity: 0.3;
+}
+
+.msg.is-speaking .viz i { opacity: 1; }
+
+.msg.is-speaking .msg-avatar { animation: avatar-pulse 1.3s ease-in-out infinite; }
+
+@keyframes avatar-pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 8px 18px -10px rgba(85, 114, 56, 0.9); }
+  50% { transform: scale(1.07); box-shadow: 0 10px 22px -8px rgba(232, 184, 122, 0.9); }
 }
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }

@@ -94,7 +94,53 @@ const STATE_COLORS = {
   speaking: 0xbfd49a,
 };
 
+/* ---------------------------------------------------------------- hero field */
+const HERO_VERT = /* glsl */ `
+  uniform float uTime;
+  uniform vec2 uPointer;
+  uniform float uSize;
+  varying float vHeight;
+  varying float vFade;
+
+  void main() {
+    vec3 p = position;
+    float w = sin(p.x * 0.55 + uTime * 0.6) * 0.32
+            + sin(p.z * 0.8 - uTime * 0.5) * 0.22
+            + sin((p.x + p.z) * 0.28 + uTime * 0.35) * 0.16;
+
+    vec2 d = p.xz - uPointer;
+    float dist = length(d);
+    w += exp(-dist * dist * 0.9) * 1.1 * sin(dist * 5.0 - uTime * 3.0);
+
+    p.y += w;
+    vHeight = w;
+
+    float radial = length(vec2(p.x * 0.55, p.z * 0.9));
+    vFade = 1.0 - smoothstep(4.2, 7.2, radial);
+
+    vec4 mv = modelViewMatrix * vec4(p, 1.0);
+    gl_Position = projectionMatrix * mv;
+    gl_PointSize = uSize * (1.0 + w * 0.35) * (10.0 / max(-mv.z, 0.1));
+  }
+`;
+
+const HERO_FRAG = /* glsl */ `
+  uniform vec3 uColorA;
+  uniform vec3 uColorB;
+  varying float vHeight;
+  varying float vFade;
+
+  void main() {
+    vec2 c = gl_PointCoord - 0.5;
+    float dotMask = 1.0 - smoothstep(0.15, 0.5, length(c));
+    float h = clamp(vHeight * 1.4 + 0.5, 0.0, 1.0);
+    vec3 color = mix(uColorA, uColorB, h);
+    gl_FragColor = vec4(color, dotMask * vFade * 0.5);
+  }
+`;
+
 const instances = new WeakMap();
+const heroInstances = new WeakMap();
 
 function mount(el, options = {}) {
   if (!el) return null;
@@ -160,6 +206,33 @@ function mount(el, options = {}) {
       })
     )
   );
+
+  // optional particle ring, used while cloning
+  let orbit = null;
+  if (options.orbit) {
+    const count = 110;
+    const positions = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      const angle = (i / count) * Math.PI * 2;
+      const radius = 1.46 + Math.random() * 0.2;
+      positions[i * 3] = Math.cos(angle) * radius;
+      positions[i * 3 + 1] = (Math.random() - 0.5) * 0.18;
+      positions[i * 3 + 2] = Math.sin(angle) * radius;
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    orbit = new THREE.Points(
+      geometry,
+      new THREE.PointsMaterial({
+        color: 0xa9c77a,
+        size: 0.045,
+        transparent: true,
+        opacity: 0.85,
+        depthWrite: false,
+      })
+    );
+    group.add(orbit);
+  }
 
   let width = 0;
   let height = 0;
@@ -240,6 +313,12 @@ function mount(el, options = {}) {
     group.position.y = reduceMotion ? 0 : Math.sin(t * 0.9) * 0.04;
     group.scale.setScalar(1 + (reduceMotion ? 0 : level * 0.07));
 
+    if (orbit) {
+      orbit.rotation.y = reduceMotion ? 0 : t * 0.35;
+      orbit.rotation.x = 0.5 + (reduceMotion ? 0 : Math.sin(t * 0.4) * 0.08);
+      orbit.scale.setScalar(1 + level * 0.12);
+    }
+
     renderer.render(scene, camera);
   };
 
@@ -269,5 +348,127 @@ function mount(el, options = {}) {
   return handle;
 }
 
-window.VoiceOrb = { mount };
+/* ------------------------------------------------ landing-page point field */
+function mountHero(el) {
+  if (!el || heroInstances.has(el)) return heroInstances.get(el) || null;
+
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  } catch (error) {
+    return null;
+  }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setClearColor(0x000000, 0);
+  renderer.domElement.style.width = "100%";
+  renderer.domElement.style.height = "100%";
+  renderer.domElement.style.display = "block";
+  el.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 60);
+  camera.position.set(0, 2.9, 7.6);
+  camera.lookAt(0, -0.5, 0);
+
+  const COLS = 150;
+  const ROWS = 64;
+  const positions = new Float32Array(COLS * ROWS * 3);
+  let cursor = 0;
+  for (let x = 0; x < COLS; x++) {
+    for (let z = 0; z < ROWS; z++) {
+      positions[cursor++] = (x / (COLS - 1) - 0.5) * 19;
+      positions[cursor++] = 0;
+      positions[cursor++] = (z / (ROWS - 1)) * 9.5 - 6.8;
+    }
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+
+  const uniforms = {
+    uTime: { value: 0 },
+    uPointer: { value: new THREE.Vector2(40, 40) },
+    uSize: { value: 2.4 * Math.min(window.devicePixelRatio || 1, 2) },
+    uColorA: { value: new THREE.Color(0x6b8f47) },
+    uColorB: { value: new THREE.Color(0xe8b87a) },
+  };
+
+  scene.add(
+    new THREE.Points(
+      geometry,
+      new THREE.ShaderMaterial({
+        uniforms,
+        vertexShader: HERO_VERT,
+        fragmentShader: HERO_FRAG,
+        transparent: true,
+        depthWrite: false,
+      })
+    )
+  );
+
+  let width = 0;
+  let height = 0;
+  let visible = true;
+  let raf = 0;
+
+  const pointerTarget = new THREE.Vector2(40, 40);
+  const clock = new THREE.Clock();
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const resize = () => {
+    const w = el.clientWidth;
+    const h = el.clientHeight;
+    if (!w || !h) return;
+    width = w;
+    height = h;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  };
+
+  const resizeObserver = new ResizeObserver(resize);
+  resizeObserver.observe(el);
+  resize();
+
+  const intersectionObserver = new IntersectionObserver(
+    (entries) => {
+      visible = entries[0].isIntersecting;
+    },
+    { threshold: 0.05 }
+  );
+  intersectionObserver.observe(el);
+
+  const onPointerMove = (event) => {
+    const rect = el.getBoundingClientRect();
+    const nx = ((event.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
+    const ny = ((event.clientY - rect.top) / Math.max(rect.height, 1)) * 2 - 1;
+    pointerTarget.set(nx * 9.2, ny * 4.2 - 1.5);
+  };
+  window.addEventListener("pointermove", onPointerMove, { passive: true });
+
+  const animate = () => {
+    raf = requestAnimationFrame(animate);
+    if (!visible || !width || !height || document.hidden) return;
+    uniforms.uTime.value = reduceMotion ? 0 : clock.getElapsedTime();
+    uniforms.uPointer.value.lerp(pointerTarget, 0.06);
+    renderer.render(scene, camera);
+  };
+  animate();
+
+  const handle = {
+    destroy() {
+      cancelAnimationFrame(raf);
+      resizeObserver.disconnect();
+      intersectionObserver.disconnect();
+      window.removeEventListener("pointermove", onPointerMove);
+      renderer.dispose();
+      el.removeChild(renderer.domElement);
+    },
+  };
+
+  heroInstances.set(el, handle);
+  return handle;
+}
+
+window.VoiceOrb = { mount, mountHero };
 window.dispatchEvent(new Event("voiceorb-ready"));
