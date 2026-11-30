@@ -64,7 +64,6 @@ SARVAM_API_KEY = os.getenv("SARVAM_API_KEY", "").strip()
 SARVAM_ENABLED = bool(SARVAM_API_KEY) and os.getenv("SARVAM_ENABLED", "1") != "0"
 SARVAM_BASE_URL = os.getenv("SARVAM_BASE_URL", "https://api.sarvam.ai")
 SARVAM_MODEL = os.getenv("SARVAM_MODEL", "bulbul:v3")
-SARVAM_SPEAKER = os.getenv("SARVAM_SPEAKER", "priya")
 SARVAM_LANGUAGE = os.getenv("SARVAM_LANGUAGE", "en-IN")
 SARVAM_TRANSLATE_MODEL = os.getenv("SARVAM_TRANSLATE_MODEL", "mayura:v1")
 SARVAM_TIMEOUT = float(os.getenv("SARVAM_TIMEOUT", "90"))

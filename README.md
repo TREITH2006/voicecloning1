@@ -180,7 +180,6 @@ Copy `.env.example` to `.env` and uncomment what you need.
 | `SARVAM_API_KEY` | *(empty)* | Enables Sarvam voices + instant cloning; empty = offline-only |
 | `SARVAM_LANGUAGE` | `en-IN` | Default speech language (11 Indian codes) |
 | `SARVAM_MODEL` | `bulbul:v3` | Sarvam TTS model for built-in voices |
-| `SARVAM_SPEAKER` | `priya` | Built-in voice (not used for cloned speech) |
 | `SARVAM_REFERENCE_LANGUAGE` | `en-IN` | Language the user reads the prompts in |
 | `SARVAM_TRANSLATE_MODEL` | `mayura:v1` | English → Indic translation |
 | `GROQ_API_KEY` | *(empty)* | When set, answers come from Groq instead of the local model |
