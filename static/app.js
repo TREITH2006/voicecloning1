@@ -230,8 +230,7 @@
       composerHint.textContent = `Answers are spoken in ${languageLabel()} with your cloned voice.`;
     } else {
       engineNote.innerHTML = "<strong>On-device</strong>";
-      composerHint.textContent =
-        "Answers are written on this device and spoken in your cloned voice.";
+      composerHint.textContent = "Answers are spoken in your cloned voice.";
     }
     if (state.speech?.sarvam?.status === "error") {
       engineNote.innerHTML = '<span style="color:var(--danger)">Cloud unavailable</span>';
