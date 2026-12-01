@@ -13,6 +13,8 @@ Two speech engines, switchable per chat:
 
 Answers come from a cloud gateway (Velona or Groq). Speech can be Sarvam (cloud, Indian accents) or XTTS (fully offline on this machine).
 
+**Project page:** https://treith2006.github.io/voicecloning1/ — a static overview (GitHub Pages cannot host the Python backend, so the app itself runs on your computer).
+
 ---
 
 ## How it works
@@ -131,6 +133,24 @@ bash scripts/download_models.sh
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
+## Run in VS Codium
+
+Full step-by-step guide: **[docs/VSCODIUM.md](docs/VSCODIUM.md)**
+
+Short version (Ubuntu / Linux Mint):
+
+```bash
+sudo apt install -y python3 python3-venv ffmpeg git
+git clone https://github.com/TREITH2006/voicecloning1.git
+cd voicecloning1
+codium .
+bash scripts/setup.sh      # creates .venv and installs everything
+./run.sh                   # → http://127.0.0.1:8010
+```
+
+In the editor: `Ctrl+Shift+P` → **Tasks: Run Task** → **Run VoiceClone**
+(the tasks live in `.vscode/tasks.json`). Interpreter: `./.venv/bin/python`.
+
 ## Using it
 
 1. **Start** — the "Start · record your voice" button on the landing page.
@@ -227,6 +247,9 @@ voice-clone/
 │   ├── part3_asr_test.py   # STT check
 │   ├── test_sarvam.py      # Indian voice: clone → Hindi → Indian English
 │   └── test_api.py         # end-to-end API test (server must be running)
+├── docs/                   # static project page (GitHub Pages) + VS Codium guide
+├── .vscode/                # tasks (setup / run) for VS Codium
+├── .github/workflows/      # Pages deployment
 ├── models/                 # voice weights (git-ignored)
 └── data/
     ├── voices/             # reference wavs — ephemeral

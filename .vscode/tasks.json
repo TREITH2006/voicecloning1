@@ -1,0 +1,18 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Setup: install dependencies",
+      "type": "shell",
+      "command": "bash scripts/setup.sh",
+      "problemMatcher": []
+    },
+    {
+      "label": "Run VoiceClone",
+      "type": "shell",
+      "command": "./run.sh",
+      "problemMatcher": [],
+      "isBackground": true
+    }
+  ]
+}

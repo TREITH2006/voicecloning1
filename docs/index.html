@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>VoiceClone — hear yourself say anything</title>
+<meta name="description" content="Voice cloning web app: record six sentences, then hear AI answers in your own voice. Indian accents via Sarvam, offline voice via XTTS." />
+<meta name="theme-color" content="#F4F1E8" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236B8F47'/%3E%3Cpath d='M16 7v18M10 12v8M22 12v8M5 15v2M27 15v2' stroke='%23F4F1E8' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+<style>
+  :root {
+    --bg: #f4f1e8; --surface: #c9d6a3; --green: #6b8f47; --deep: #557238;
+    --amber: #e8b87a; --ink: #2f3b24; --muted: #6c7761; --dim: #8d9683;
+    --line: rgba(47,59,36,.12); --glass: rgba(255,255,255,.6);
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .glow {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(45% 40% at 12% 0%, rgba(107,143,71,.18), transparent 70%),
+      radial-gradient(40% 36% at 88% 6%, rgba(232,184,122,.24), transparent 72%),
+      radial-gradient(55% 45% at 50% 110%, rgba(201,214,163,.4), transparent 70%);
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px 64px; }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 22px 0 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+  .brand svg { width: 30px; height: 30px; }
+  .gh {
+    font-size: .82rem; color: var(--deep); text-decoration: none;
+    border: 1px solid var(--line); background: var(--glass);
+    padding: 8px 14px; border-radius: 999px; backdrop-filter: blur(12px);
+  }
+  .gh:hover { border-color: rgba(107,143,71,.5); }
+  .tag {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 44px;
+    font-size: .78rem; color: var(--muted);
+    border: 1px solid rgba(255,255,255,.8); background: var(--glass);
+    padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(14px);
+  }
+  .tag i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+  h1 {
+    margin: 18px 0 0; font-family: var(--serif); font-weight: 600;
+    font-size: clamp(2.6rem, 7vw, 4.6rem); line-height: 1.02; letter-spacing: -.025em;
+  }
+  h1 em { font-style: italic; color: var(--green); }
+  .lede { max-width: 620px; margin: 18px 0 0; color: var(--muted); font-size: 1.06rem; }
+  .cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 26px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+    padding: 12px 22px; border-radius: 999px; font-weight: 600; font-size: .95rem;
+    border: 1px solid var(--line); color: var(--ink); background: rgba(255,255,255,.6);
+  }
+  .btn.primary { background: linear-gradient(135deg, #6b8f47, #557238); color: #fff; border-color: transparent; }
+  .btn:hover { transform: translateY(-1px); }
+  .notice {
+    margin-top: 28px; padding: 14px 18px; border-radius: 16px;
+    background: rgba(232,184,122,.22); border: 1px solid rgba(169,122,52,.3);
+    color: #6d4f1c; font-size: .88rem;
+  }
+  .notice strong { color: #5a3f12; }
+  h2 {
+    margin: 56px 0 18px; font-family: var(--serif); font-weight: 600;
+    font-size: 1.7rem; letter-spacing: -.015em;
+  }
+  .grid { display: grid; gap: 14px; }
+  .features { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 820px) { .features { grid-template-columns: 1fr; } }
+  .card {
+    border: 1px solid rgba(255,255,255,.8); border-radius: 18px;
+    background: var(--glass); backdrop-filter: blur(16px);
+    padding: 20px; box-shadow: 0 20px 40px -34px rgba(47,59,36,.5);
+  }
+  .card h3 { margin: 0 0 6px; font-size: .98rem; }
+  .card p { margin: 0; color: var(--muted); font-size: .86rem; }
+  .num { font-size: .7rem; font-weight: 700; letter-spacing: .14em; color: var(--green); }
+  .shots { grid-template-columns: 1fr 1fr; }
+  @media (max-width: 820px) { .shots { grid-template-columns: 1fr; } }
+  .shot { padding: 0; overflow: hidden; }
+  .shot img { width: 100%; display: block; }
+  .shot span { display: block; padding: 10px 14px; font-size: .76rem; color: var(--muted); }
+  pre {
+    margin: 0; padding: 18px 20px; border-radius: 16px; overflow-x: auto;
+    background: rgba(47,59,36,.94); color: #e9eedd; font-size: .84rem; line-height: 1.65;
+  }
+  pre .c { color: #9fb978; }
+  .steps { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 820px) { .steps { grid-template-columns: 1fr; } }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .chip {
+    font-size: .76rem; padding: 5px 12px; border-radius: 999px;
+    border: 1px solid var(--line); background: rgba(255,255,255,.5); color: var(--muted);
+  }
+  footer {
+    margin-top: 56px; padding-top: 22px; border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    color: var(--dim); font-size: .78rem;
+  }
+  a { color: var(--deep); }
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#6B8F47"/><path d="M16 7v18M10 12v8M22 12v8M5 15v2M27 15v2" stroke="#F4F1E8" stroke-width="2.4" stroke-linecap="round"/></svg>
+      VoiceClone
+    </div>
+    <a class="gh" href="https://github.com/TREITH2006/voicecloning1">GitHub →</a>
+  </header>
+
+  <div class="tag"><i></i> private voice cloning · on this device</div>
+  <h1>Hear <em>yourself</em><br />say anything.</h1>
+  <p class="lede">
+    Record six sentences. The app clones your voice, then answers your questions
+    out loud in it — with authentic Indian accents or a fully offline engine.
+  </p>
+  <div class="cta">
+    <a class="btn primary" href="https://github.com/TREITH2006/voicecloning1">Get the code</a>
+    <a class="btn" href="#run">How to run</a>
+    <a class="btn" href="https://github.com/TREITH2006/voicecloning1/blob/main/docs/VSCODIUM.md">VS Codium guide</a>
+  </div>
+
+  <div class="notice">
+    <strong>This is the project page.</strong> GitHub Pages can only host static files —
+    the app itself needs its Python backend, so it runs on your computer.
+    Clone the repo and follow the three commands below.
+  </div>
+
+  <h2>What it does</h2>
+  <div class="grid features">
+    <div class="card"><div class="num">01</div><h3>Zero-shot cloning</h3><p>One 15–30 s recording is enough. No training, no per-user model files.</p></div>
+    <div class="card"><div class="num">02</div><h3>Indian accents</h3><p>Instant cloning across 11 Indian languages, including Indian English.</p></div>
+    <div class="card"><div class="num">03</div><h3>Offline voice</h3><p>An XTTS engine runs the whole voice pipeline on your machine, no cloud.</p></div>
+    <div class="card"><div class="num">04</div><h3>Ask by voice</h3><p>Speak or type a question; answers stream back sentence by sentence.</p></div>
+    <div class="card"><div class="num">05</div><h3>AI Voice Chat</h3><p>Hands-free conversation: it listens, answers aloud and listens again.</p></div>
+    <div class="card"><div class="num">06</div><h3>Private by design</h3><p>Voices are session-only and deleted when the server stops.</p></div>
+  </div>
+
+  <h2>Screens</h2>
+  <div class="grid shots">
+    <div class="card shot"><img src="assets/landing.png" alt="Landing page with 3D point field" /><span>Landing — Matcha glass UI with a cursor-reactive 3D field</span></div>
+    <div class="card shot"><img src="assets/chat.png" alt="Chat with live audio visualiser" /><span>Chat — answers in your voice, with a live audio visualiser</span></div>
+    <div class="card shot"><img src="assets/voice-chat.png" alt="AI Voice Chat panel" /><span>AI Voice Chat — hands-free, with a reactive 3D orb</span></div>
+    <div class="card shot"><img src="assets/cloning.png" alt="Cloning screen" /><span>Cloning — shader orb with orbiting particles</span></div>
+  </div>
+
+  <h2 id="run">Run it locally</h2>
+  <div class="steps">
+    <div class="card">
+      <h3>Ubuntu / Mint</h3>
+      <pre><span class="c"># 1 · system packages</span>
+sudo apt install -y python3 python3-venv ffmpeg git
+
+<span class="c"># 2 · get the code</span>
+git clone https://github.com/TREITH2006/voicecloning1.git
+cd voicecloning1
+
+<span class="c"># 3 · install + run</span>
+bash scripts/setup.sh
+./run.sh</pre>
+    </div>
+    <div class="card">
+      <h3>Then open</h3>
+      <p style="margin-bottom:12px">The launcher prints the URL — normally
+        <a href="http://127.0.0.1:8010">http://127.0.0.1:8010</a>.</p>
+      <p style="margin-bottom:12px">Record the six prompts, then chat, use AI Voice Chat,
+        or switch the accent between Indian and Offline.</p>
+      <p>Chat answers need a gateway key (<code>GROQ_API_KEY</code> or
+        <code>VELONA_API_KEY</code>) in <code>.env</code>.</p>
+    </div>
+  </div>
+
+  <h2>Stack</h2>
+  <div class="chips">
+    <span class="chip">FastAPI</span><span class="chip">Sarvam Instant Voice Cloning</span>
+    <span class="chip">Coqui XTTS-v2</span><span class="chip">faster-whisper</span>
+    <span class="chip">Velona / Groq gateway</span><span class="chip">three.js</span>
+    <span class="chip">vanilla JS · no build step</span>
+  </div>
+
+  <footer>
+    <span>Developed by Team Adi</span>
+    <span><a href="https://github.com/TREITH2006/voicecloning1">Repository</a> · <a href="https://github.com/TREITH2006/voicecloning1/blob/main/docs/VSCODIUM.md">VS Codium guide</a></span>
+  </footer>
+</div>
+</body>
+</html>
