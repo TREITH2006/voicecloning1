@@ -10,8 +10,8 @@ models/
 data/voices/
 data/turns/
 
-# Local config (contains the Sarvam API key — never commit)
-.env
+# Local config — committed intentionally so the project runs out of the box.
+# This repository is public: rotate keys before sharing it widely.
 
 # OS noise
 .DS_Store
