@@ -52,6 +52,14 @@ GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip()
 GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 
+# --- Velona gateway (optional third brain) ----------------------------------
+# Non-streaming: one request returns the whole answer. Takes priority over
+# Groq when VELONA_API_KEY is set.
+VELONA_API_KEY = os.getenv("VELONA_API_KEY", "").strip()
+VELONA_URL = os.getenv("VELONA_URL", "https://velona.in/gateway/v1/inference/run")
+VELONA_MODEL = os.getenv("VELONA_MODEL", "deepseek/deepseek-v4.1-flash-1017")
+VELONA_TIMEOUT = float(os.getenv("VELONA_TIMEOUT", "120"))
+
 # --- Speech-to-text ---------------------------------------------------------
 WHISPER_MODEL = os.getenv("WHISPER_MODEL", "base.en")
 ASR_THREADS = int(os.getenv("ASR_THREADS", str(max(2, (os.cpu_count() or 4) // 3))))

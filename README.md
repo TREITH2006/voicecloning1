@@ -72,6 +72,7 @@ The important trick: the answer is split into sentences as the LLM writes it, an
 | Offline voice clone + TTS | [coqui-ai-TTS](https://github.com/idiap/coqui-ai-TTS) → **XTTS-v2** | Coqui Public Model License (non-commercial) | Zero-shot cloning, 17 languages, ~1.8 GB |
 | LLM (local) | [llama.cpp](https://github.com/ggml-org/llama.cpp) + **Qwen2.5-3B-Instruct** | MIT / Apache-2.0 | Runs on CPU, ~1.8 GB Q4 quant |
 | LLM (optional cloud) | Groq OpenAI-compatible API | — | Auto-enabled by `GROQ_API_KEY` |
+| LLM (optional gateway) | [Velona](https://velona.in) (DeepSeek) | — | Non-streaming; enabled by `VELONA_API_KEY`, takes priority over Groq |
 | Translation (Indic) | Sarvam Mayura | Commercial API | English → chosen Indian language |
 | Speech-to-text | [faster-whisper](https://github.com/SYSTRAN/faster-whisper) | MIT | int8 on CPU, `base.en` by default |
 | 3D voice orb | [three.js](https://github.com/mrdoob/three.js) | MIT | Vendored in `static/vendor`, cursor + audio reactive |
@@ -186,6 +187,9 @@ Copy `.env.example` to `.env` and uncomment what you need.
 | `SARVAM_REFERENCE_LANGUAGE` | `en-IN` | Language the user reads the prompts in |
 | `SARVAM_TRANSLATE_MODEL` | `mayura:v1` | English → Indic translation |
 | `GROQ_API_KEY` | *(empty)* | When set, answers come from Groq instead of the local model |
+| `VELONA_API_KEY` | *(empty)* | When set, answers come from the Velona gateway (non-streaming) |
+| `VELONA_MODEL` | `deepseek/deepseek-v4.1-flash-1017` | Model id on Velona |
+| `VELONA_URL` | `https://velona.in/gateway/v1/inference/run` | Gateway endpoint |
 | `GROQ_MODEL` | `llama-3.3-70b-versatile` | Cloud model id |
 | `LLM_MODEL_FILE` | `Qwen2.5-3B-Instruct-Q4_K_M.gguf` | Local GGUF filename in `models/` |
 | `LLM_N_CTX` | `4096` | Context window |
@@ -308,6 +312,7 @@ python scripts/test_sarvam.py        # Indian voice: clone → Hindi answer → 
 | Sarvam `401` | Missing/invalid key — check `SARVAM_API_KEY` in `.env` |
 | Sarvam `403 TIER_LIMIT_REACHED` | Too many saved voices for the plan; the app deletes profiles on *new voice* / shutdown, or delete them in the Sarvam dashboard |
 | Sarvam `429` | Rate limit — retry in a moment |
+| Velona `401 INVALID_KEY` | Velona keys are short-lived — generate a fresh one, put it in `.env` and restart |
 | Note says "Sarvam unavailable" | Voice profile creation failed; the chat automatically falls back to XTTS |
 | Hindi text shown but English audio | Translation call failed (network/limits); the server log shows the reason |
 | Voice call never reacts, or cuts me off | It needs ~0.3 s of speech to start and ~1.1 s of silence to stop; keep background noise down and speak at a normal level. The noise floor adapts only while the room is quiet |
