@@ -57,6 +57,7 @@ The important trick: the answer is split into sentences as the LLM writes it, an
 - **Voice call mode** — hands-free, continuous conversation: it detects when you stop talking, transcribes, answers out loud, and starts listening again until you press *End*. Silence detection adapts to the room noise.
 - **3D voice orb & hero field** — a shader sphere on the cloning screen (with an orbiting particle ring) and in AI Voice Chat: it tilts toward the cursor and swells with the microphone level. The landing page adds a full-width 3D point field that ripples toward the cursor. three.js is vendored locally, with CSS fallbacks and a reduced-motion path.
 - **Live audio visualiser** — while a sentence plays, its bubble shows a real-time equaliser and a pulsing avatar, so you can see the voice working.
+- **Consistent loudness** — every generated sentence is loudness-normalised (−16 dBFS RMS, peak-limited) so cloned speech never comes out quiet.
 - **Streamed sentences** — text streams in while audio is generated and queued for playback.
 - **Per-sentence replay** — click any sentence chip to hear just that line again.
 - **Speak your own text** — paste a paragraph and hear it read in the cloned voice.

@@ -159,6 +159,27 @@ def prepare_reference(
     return samples, sample_rate, report
 
 
+def normalize_loudness(
+    samples: np.ndarray, target_dbfs: float = -16.0, ceiling: float = 0.97
+) -> np.ndarray:
+    """Bring quiet speech up to a consistent, comfortable playback level.
+
+    Peak normalisation alone leaves quiet recordings quiet; matching RMS
+    loudness makes cloned speech sit at the same level as normal playback.
+    """
+    if samples.size == 0:
+        return samples
+    rms = float(np.sqrt(np.mean(samples**2)))
+    if rms < 1e-6:
+        return samples
+    gain = (10 ** (target_dbfs / 20.0)) / rms
+    peak = float(np.max(np.abs(samples)))
+    if peak > 1e-6:
+        gain = min(gain, ceiling / peak)
+    gain = float(np.clip(gain, 0.5, 8.0))
+    return np.clip(samples * gain, -1.0, 1.0).astype(np.float32)
+
+
 def save_wav(path: Path, samples: np.ndarray, sample_rate: int = TARGET_SR) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     sf.write(str(path), np.asarray(samples, dtype=np.float32), sample_rate, subtype="PCM_16")

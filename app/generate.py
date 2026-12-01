@@ -19,6 +19,7 @@ from typing import Iterable
 import soundfile as sf
 
 from . import config
+from .audio import normalize_loudness
 from .llm import LLMEngine
 from .sarvam import has_indic_script
 from .streaming import SentenceSplitter, sanitize_for_tts, split_text_for_tts
@@ -118,6 +119,7 @@ def stream_turn(
 
                 index = produced["count"]
                 produced["count"] += 1
+                audio = normalize_loudness(audio)
                 path = turn_dir / f"{index:03d}.wav"
                 sf.write(str(path), audio, sample_rate, subtype="PCM_16")
                 emit(
