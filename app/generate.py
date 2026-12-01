@@ -90,7 +90,7 @@ def stream_turn(
             spoken = sentence
             try:
                 if use_sarvam:
-                    # The local LLM answers in English; translate when the
+                    # The answer gateway replies in English; translate when the
                     # listener picked an Indic language and the text is not
                     # already in that script.
                     if language != "en-IN" and not has_indic_script(sentence):

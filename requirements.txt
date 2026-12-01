@@ -17,6 +17,5 @@ transformers>=4.43,<5
 # Speech-to-text (question transcription)
 faster-whisper>=1.0
 
-# Local LLM (optional cloud fallback uses httpx)
-llama-cpp-python>=0.3
+# Cloud answer gateway (Velona / Groq) over HTTP
 httpx>=0.27

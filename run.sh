@@ -6,9 +6,7 @@ cd "$(dirname "$0")"
 export PATH="$HOME/.local/bin:$PATH"
 
 PY_INDEX="https://download.pytorch.org/whl/cpu"
-LLM_INDEX="https://abetlen.github.io/llama-cpp-python/whl/cpu"
 HOST="${HOST:-127.0.0.1}"
-MODEL_FILE="${LLM_MODEL_FILE:-Qwen2.5-3B-Instruct-Q4_K_M.gguf}"
 
 # Pick the first free port at or above 8000, so a busy port never blocks startup.
 find_free_port() {
@@ -28,14 +26,14 @@ if [ ! -d .venv ]; then
     # shellcheck disable=SC1091
     . .venv/bin/activate
     uv pip install torch torchaudio torchcodec --index-url "$PY_INDEX"
-    uv pip install -r requirements.txt --extra-index-url "$LLM_INDEX"
+    uv pip install -r requirements.txt
   else
     python3 -m venv .venv
     # shellcheck disable=SC1091
     . .venv/bin/activate
     python -m pip install --upgrade pip
     pip install torch torchaudio torchcodec --index-url "$PY_INDEX"
-    pip install -r requirements.txt --extra-index-url "$LLM_INDEX"
+    pip install -r requirements.txt
   fi
 else
   # shellcheck disable=SC1091
@@ -47,10 +45,13 @@ if ! command -v ffmpeg >/dev/null 2>&1; then
   echo "  Debian/Ubuntu/Mint:  sudo apt install -y ffmpeg"
 fi
 
-if [ ! -s "models/${MODEL_FILE}" ]; then
-  echo "▸ Downloading models (first run only, ~4 GB)…"
-  bash scripts/download_models.sh
+if ! grep -q "^VELONA_API_KEY=." .env 2>/dev/null && ! grep -q "^GROQ_API_KEY=." .env 2>/dev/null; then
+  echo "▸ Note: chat answers need VELONA_API_KEY or GROQ_API_KEY in .env."
+  echo "  Voice cloning, text-to-speech and AI Voice Chat still work without one."
 fi
+
+echo "▸ Voice models download on first use (Whisper for questions, XTTS if you pick Offline)."
+echo "  Pre-download now:  bash scripts/download_models.sh"
 
 echo ""
 echo "▸ VoiceClone is starting"

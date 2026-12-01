@@ -1,4 +1,7 @@
-"""Part 2 validation: the local LLM answers questions offline, streaming tokens.
+"""Part 2 validation: the configured answer gateway answers questions.
+
+The local LLM has been removed, so this test needs a working VELONA_API_KEY
+or GROQ_API_KEY in .env.
 
 Usage:  python scripts/part2_llm_test.py
 """

@@ -40,13 +40,9 @@ MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "40"))
 # the LLM, which runs concurrently while sentences are being spoken.
 TTS_THREADS = int(os.getenv("TTS_THREADS", str(max(2, (os.cpu_count() or 4) * 2 // 3))))
 
-# --- LLM (local GGUF, or Groq when an API key is configured) ----------------
-LLM_MODEL_FILE = os.getenv("LLM_MODEL_FILE", "Qwen2.5-3B-Instruct-Q4_K_M.gguf")
-LLM_MODEL_PATH = Path(os.getenv("LLM_MODEL_PATH", str(MODELS_DIR / LLM_MODEL_FILE)))
-LLM_N_CTX = int(os.getenv("LLM_N_CTX", "4096"))
+# --- LLM (cloud gateway: Velona or Groq) ------------------------------------
 LLM_MAX_TOKENS = int(os.getenv("LLM_MAX_TOKENS", "350"))
 LLM_TEMPERATURE = float(os.getenv("LLM_TEMPERATURE", "0.7"))
-LLM_THREADS = int(os.getenv("LLM_THREADS", str(max(2, (os.cpu_count() or 4) // 2))))
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip()
 GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
