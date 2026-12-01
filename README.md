@@ -13,8 +13,6 @@ Two speech engines, switchable per chat:
 
 Answers come from a cloud gateway (Velona or Groq). Speech can be Sarvam (cloud, Indian accents) or XTTS (fully offline on this machine).
 
-**Project page:** https://treith2006.github.io/voicecloning1/ — a static overview (GitHub Pages cannot host the Python backend, so the app itself runs on your computer).
-
 ---
 
 ## How it works
@@ -247,9 +245,8 @@ voice-clone/
 │   ├── part3_asr_test.py   # STT check
 │   ├── test_sarvam.py      # Indian voice: clone → Hindi → Indian English
 │   └── test_api.py         # end-to-end API test (server must be running)
-├── docs/                   # static project page (GitHub Pages) + VS Codium guide
+├── docs/                   # VS Codium run guide
 ├── .vscode/                # tasks (setup / run) for VS Codium
-├── .github/workflows/      # Pages deployment
 ├── models/                 # voice weights (git-ignored)
 └── data/
     ├── voices/             # reference wavs — ephemeral
