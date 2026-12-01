@@ -15,3 +15,7 @@ data/turns/
 
 # OS noise
 .DS_Store
+Thumbs.db
+
+# Logs
+*.log

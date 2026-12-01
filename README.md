@@ -358,6 +358,12 @@ python scripts/test_sarvam.py        # Indian voice: clone → Hindi answer → 
 - **English-first**: XTTS speaks 17 languages, but the UI, prompts and Whisper model are English.
 - Possible extensions: streaming TTS output at chunk level instead of sentence level, a voice library with names, multilingual UI, Docker image, evaluation harness (speaker-embedding similarity), and swapping in an MIT-licensed cloning model for commercial use.
 
+## License
+
+- **Application code:** MIT — see [LICENSE](LICENSE).
+- **XTTS-v2 weights:** Coqui Public Model License (non-commercial use).
+- **Sarvam, Velona and Groq:** third-party services governed by their own terms.
+
 ## Acknowledgements
 
 Standing on the shoulders of: Coqui TTS (XTTS-v2), faster-whisper, FastAPI, three.js, and the OpenAI Whisper project.
